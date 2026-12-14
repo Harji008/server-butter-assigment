@@ -1,7 +1,7 @@
 import fs from 'fs';
 import express from 'express';
 import USStates from './data/states.json'
-// import sgMail from '@sendgrid/mail';
+import sgMail from '@sendgrid/mail';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -13,15 +13,15 @@ if (fs.existsSync('.env')) {
 }
 
 // Retrieve the API key
-// const value = process.env.SENDGRID_API_KEY;
+const value = process.env.SENDGRID_API_KEY;
 
 // Validate the API key
-// if (!value) {
-//   throw new Error('Environment variable SENDGRID_API_KEY is missing');
-// }
+if (!value) {
+  throw new Error('Environment variable SENDGRID_API_KEY is missing');
+}
 
 // Configure SendGrid
-// sgMail.setApiKey(value);
+sgMail.setApiKey(value);
 
 app.use(express.json());
 
