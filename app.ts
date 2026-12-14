@@ -6,6 +6,7 @@ import USStates from './data/states.json'
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+
 // Load environment variables only if .env exists (local dev)
 if (fs.existsSync('.env')) {
   process.loadEnvFile();
