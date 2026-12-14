@@ -56,7 +56,7 @@ app.post('/updateStateSelection', async (req, res) => {
       html: `"Hello World! The US state selected is: ${selectedState}"`,
     };
     const msg2 = {
-      to: 'harjikaur008@gmail.com',
+      to: 'alex@welikebutter.com',
       from: 'harjimasoun@gmail.com',
       subject: 'Hi',
       text: 'and easy to do anywhere, even with Node.js',
