@@ -49,7 +49,7 @@ app.post('/updateStateSelection', async (req, res) => {
 
   if (selectedState && selectedState.length > 0) {
     const msg = {
-      to: 'harjimasoun@gmail.com',
+      to: 'harjimasoun@gmail.com, singhmasoun13@gmail.com',
       from: 'harjimasoun@gmail.com',
       subject: 'Hi',
       text: 'and easy to do anywhere, even with Node.js',
