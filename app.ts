@@ -1,27 +1,29 @@
+import fs from 'fs';
 import express from 'express';
 import sgMail from '@sendgrid/mail';
+import USStates from './data/states.json' with { type: 'json' };
 
 const app = express();
-const PORT = 4000;
- import USStates from './data/states.json'; // array of US states
+const PORT = process.env.PORT || 4000;
 
-
-// Load environment variables
-process.loadEnvFile();
+// Load environment variables only if .env exists (local dev)
+if (fs.existsSync('.env')) {
+  process.loadEnvFile();
+}
 
 // Retrieve the API key
 const value = process.env.SENDGRID_API_KEY;
 
 // Validate the API key
 if (!value) {
-  throw new Error('Environment variable is missing');
+  throw new Error('Environment variable SENDGRID_API_KEY is missing');
 }
 
 // Configure SendGrid
 sgMail.setApiKey(value);
- 
 
 app.use(express.json());
+
 // root route
 app.get('/', (req, res) => {
   res.send('Hello World from Root Route!');
@@ -30,7 +32,9 @@ app.get('/', (req, res) => {
 // states route for US states
 app.get('/states/:abbreviation', (req, res) => {
   const { abbreviation } = req.params;
-  const stateName = USStates.filter(state => state.toLowerCase().includes(abbreviation.toLowerCase()));
+  const stateName = USStates.filter(state =>
+    state.toLowerCase().includes(abbreviation.toLowerCase())
+  );
   if (stateName.length > 0) {
     res.json({ abbreviation, stateName, message: null });
   } else {
@@ -39,31 +43,36 @@ app.get('/states/:abbreviation', (req, res) => {
 });
 
 // states route for US states
-app.post('/updateStateSelection', (req, res) => {
+app.post('/updateStateSelection', async (req, res) => {
   const { selectedState } = req.body;
-  
-  if (selectedState.length > 0) {
+
+  if (selectedState && selectedState.length > 0) {
     const msg = {
-      to: 'harjimasoun@gmail.com',  
-      from: 'harjimasoun@gmail.com',  
+      to: 'harjimasoun@gmail.com',
+      from: 'harjimasoun@gmail.com',
       subject: 'Hi',
       text: 'and easy to do anywhere, even with Node.js',
-      html: '"Hello World! The US state selected is: ' + selectedState + '"',
+      html: `"Hello World! The US state selected is: ${selectedState}"`,
+    };
+
+    try {
+      await sgMail.send(msg);
+      console.log('Email sent');
+      return res.json({ message: 'Email sent successfully!' });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ message: 'Failed to send email' });
     }
-    sgMail
-      .send(msg)
-      .then(() => {
-        console.log('Email sent')
-      })
-      .catch((error) => {
-        console.error(error)
-      })
   }
-  res.json({ message: 'Email sent successfully!' });
+
+  res.status(400).json({ message: 'No state selected' });
 });
 
+// Only listen on a port when running locally
+if (process.env.NODE_ENV !== 'production') {
+  app.listen(PORT, () => {
+    console.log(`Server is running at http://localhost:${PORT}`);
+  });
+}
 
-
-app.listen(PORT, () => {
-  console.log(`Server is running at http://localhost:${PORT}`);
-});
+export default app;
