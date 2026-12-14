@@ -48,25 +48,20 @@ app.post('/updateStateSelection', async (req, res) => {
   const { selectedState } = req.body;
 
   if (selectedState && selectedState.length > 0) {
-    // const msg = {
-    //   to: 'harjimasoun@gmail.com',
-    //   from: 'harjimasoun@gmail.com',
-    //   subject: 'Hi',
-    //   text: 'and easy to do anywhere, even with Node.js',
-    //   html: `"Hello World! The US state selected is: ${selectedState}"`,
-    // };
+    const msg = {
+      to: 'harjimasoun@gmail.com',
+      from: 'harjimasoun@gmail.com',
+      subject: 'Hi',
+      text: 'and easy to do anywhere, even with Node.js',
+      html: `"Hello World! The US state selected is: ${selectedState}"`,
+    };
 
-    // try {
-    //   await sgMail.send(msg);
-    //   console.log('Email sent');
-    //   return res.json({ message: 'Email sent successfully!' });
-    // } catch (error) {
-    //   console.error(error);
-    //   return res.status(500).json({ message: 'Failed to send email' });
-    // }
-
-
-    return res.status(500).json({ message: 'Failed to send email' });
+    try {
+      await sgMail.send(msg);
+      return res.json({ message: 'Email sent successfully!' });
+    } catch (error) {
+      return res.status(500).json({ message: 'Failed to send email' });
+    }
   }
 
   res.status(400).json({ message: 'No state selected' });
